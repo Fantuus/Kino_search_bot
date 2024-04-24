@@ -45,6 +45,14 @@ class Form(StatesGroup):
     calendar_select_eating = State()
     day_of_calendar = State()
 
+from tortoise import Tortoise, fields
+from tortoise.models import Model
+class Eating(Model):
+    id = fields.IntField(pk=True)
+    user_id = fields.IntField()
+    date = fields.DateField()
+    num_in_day = fields.IntField()
+    bjym = fields.TextField()
 
 @form_router.message(CommandStart())
 async def command_start(message: Message, state: FSMContext) -> None:
@@ -65,23 +73,11 @@ async def return_to_start(message: Message, bot: Bot, state: FSMContext) -> None
 @form_router.message(Form.start, F.text == state_text[0])  #Приём пищи
 async def get_eating_today_choice_new_or_edit(message: Message, state: FSMContext) -> None:
     global temporary_data
-    # print(temporary_data)
     user_id = message.from_user.id
     date = datetime.date.today()
-    # print(date, user_id)
-    print(type(pool), type(user_id), type(date))
-    print(await count_num_in_day(pool, user_id, date))
-    print(await count_num_in_day(pool, user_id, date))
-    print(await count_num_in_day(pool, user_id, date))
-    num_in_day = await count_num_in_day(pool, user_id, date) #тут 0
-    print(await count_num_in_day(pool, user_id, date))
-    # print('в таблице будет num_in_day:', num_in_day)
-    print(temporary_data)
+    num_in_day = await count_num_in_day(date, user_id) #тут 0
     temporary_data[user_id] = {'date': date, 'num_in_day': num_in_day, 'bjym': ''}
-    print(temporary_data)
-    print(await count_num_in_day(pool, user_id, date))
     await state.set_state(Form.eating_today)
-    print(await count_num_in_day(pool, user_id, date))
     await get_eating_today(message, num_in_day)
 
 @form_router.message(Form.eating_today, F.text == 'Добавить приём пищи')
@@ -89,7 +85,7 @@ async def get_new_eating_choice(message: Message, state: FSMContext) -> None:
     global temporary_data
     user_id = message.from_user.id
     date = datetime.date.today()
-    num_in_day = await count_num_in_day(pool, user_id, date) + 1
+    num_in_day = await count_num_in_day(date, user_id) + 1
     temporary_data[user_id] = {'date': date, 'num_in_day':num_in_day, 'bjym': ''}
     await state.set_state(Form.new_eating)
     await get_new_eating(message, user_id, temporary_data[user_id])

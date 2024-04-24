@@ -23,7 +23,7 @@ async def insert_into_table(pool, user_id, temp_data_user_id):
             else:
                 full_data = [full_data[-1], *full_data[:-1]]
                 if bjym == '':
-                    count_num = await count_num_in_day(pool, user_id, date)
+                    count_num = await count_num_in_day(date, user_id)
                     print('параметры в удалении:')
                     print('user_id -', type(user_id), user_id)
                     print('date -', type(date), date)
