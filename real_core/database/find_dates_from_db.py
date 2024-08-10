@@ -1,21 +1,18 @@
-async def find_dates(pool, user_id):
-    async with pool.acquire() as conn:
-        async with conn.cursor() as cur:
-            await cur.execute("SELECT date FROM eating where user_id = %s GROUP BY date ORDER BY date DESC", user_id)
-            rows = await cur.fetchall()
-            res = []
-            for row in rows:
-                res.append(row[0])
-            return res
 
-async def find_dates_in_month(pool, user_id, date_min, date_max):  #max невключительно
-    async with pool.acquire() as conn:
-        async with conn.cursor() as cur:
-            await cur.execute("SELECT date FROM eating where user_id = %s AND date >= %s AND date < %s GROUP BY date", (user_id, date_min, date_max))
-            rows = await cur.fetchall()
-            # print('from table')
-            res = []
-            for row in rows:
-                res.append(row[0])
-            # print(res)
-            return res
+from real_core.database.models import Eating
+
+async def find_dates(user_id):
+    dates = await Eating.filter(user_id=user_id).order_by('-date').distinct().values_list('date', flat=True)
+    # await cur.execute("SELECT date FROM eating where user_id = %s GROUP BY date ORDER BY date DESC", user_id)
+    res = []
+    for date in dates:
+        res.append(date)
+    return res
+
+async def find_dates_in_month(user_id, date_min, date_max):  #max невключительно
+    dates = await Eating.filter(user_id=user_id, date__gte=date_min, date__lt=date_max).order_by('date').distinct().values_list('date', flat=True)
+    # await cur.execute("SELECT date FROM eating where user_id = %s AND date >= %s AND date < %s GROUP BY date ORDER BY date ASC",(user_id, date_min, date_max))
+    res = []
+    for date in dates:
+        res.append(date)
+    return res

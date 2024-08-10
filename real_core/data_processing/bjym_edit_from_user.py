@@ -1,20 +1,18 @@
-# from aiogram import Bot
 from aiogram.types import Message
 import asyncio
 import aiomysql
-# from real_main import temporary_data
-# from Kino_search import main
+import datetime
 from real_core.data_processing.check_correct_from_user import determine_data_from_user
 from real_core.database.add_new_bjym import insert_into_table
 
-async def edit_bjym_temp(pool, user_id, s: str, temp_data_user_id):
-    check = await determine_data_from_user(s)
-    if check == False:
-        print('incorrect input')
-    else:
-        temp_data_user_id['bjym'] += check + '\n'
-        print('successfully add')
-        return temp_data_user_id
+async def get_local_date(user_id, minutes = 10):
+    from real_core.database.new_user import get_time_offset
+    loop = asyncio.get_running_loop()
+    date_global = await loop.run_in_executor(None, datetime.datetime.utcnow)
+    offset_hours = await get_time_offset(user_id)
+    local_date = date_global + datetime.timedelta(hours=offset_hours) - datetime.timedelta(minutes=minutes)
+    local_date = local_date.date()
+    return local_date
 
 
 

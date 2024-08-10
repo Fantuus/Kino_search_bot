@@ -45,10 +45,10 @@ async def get_film_from_film(message: Message):#, bot: Bot):
     await message.answer(f'Выберите фильм', reply_markup=keyboard)
 async def get_date_from_film(message: Message):#, bot: Bot):
     keyboard = keyboard_film_choice_date_func(message.text)
-    previous_messages[message.from_user.id] = message.text
+    previous_messages[message.chat.id] = message.text
     await message.answer(f'Выберите дату', reply_markup=keyboard)
 async def get_res_from_film(message: Message):#, bot: Bot):
-    res = Print_res.print_film(previous_messages[message.from_user.id], message.text)
+    res = Print_res.print_film(previous_messages[message.chat.id], message.text)
     await message.answer(f'{res}', reply_markup=keyboard_start, parse_mode="html")
 
 
@@ -57,10 +57,10 @@ async def get_sec_from_sec(message: Message):#, bot: Bot):
     await message.answer(f'Выберите ТЦ', reply_markup=keyboard)
 async def get_date_from_sec(message: Message):#, bot: Bot):
     keyboard = keyboard_sec_choice_date_func(message.text)
-    previous_messages[message.from_user.id] = message.text
+    previous_messages[message.chat.id] = message.text
     await message.answer(f'Выберите дату', reply_markup=keyboard)
 async def get_res_from_sec(message: Message):#, bot: Bot):
-    res = Print_res.print_sec(previous_messages[message.from_user.id], message.text)
+    res = Print_res.print_sec(previous_messages[message.chat.id], message.text)
     await message.answer(f'{res}', reply_markup=keyboard_start, parse_mode="html")
 
 

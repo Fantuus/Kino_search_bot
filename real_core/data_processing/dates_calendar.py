@@ -1,7 +1,6 @@
-import asyncio
 import datetime
 from real_core.database.find_dates_from_db import find_dates, find_dates_in_month
-
+from real_core.data_processing.bjym_edit_from_user import get_local_date
 
 dict_month_num_to_text = {
     1: 'Январь',
@@ -39,12 +38,13 @@ async def transform_date_to_ru(ymd):
     return f'{ymd[8:]}.{ymd[5:7]}.{ymd[:4]}'
 
 async def transform_date_to_en(dmy):
-    return f'{dmy[6:]}-{dmy[3:5]}-{dmy[:2]}'
+    y = int(dmy[6:])
+    m = int(dmy[3:5])
+    d = int(dmy[:2])
+    return datetime.date(y, m, d)
 
-
-
-async def get_dates_all(pool, user_id):
-    dates = await find_dates(pool, user_id)
+async def get_dates_all(user_id):
+    dates = await find_dates(user_id)
     for i in range(len(dates)):
         dates[i] = await transform_date_to_ru(dates[i])
 
@@ -70,9 +70,8 @@ async def get_dates_all(pool, user_id):
 
 
 
-async def group_dates_and_month(pool, user_id):
-    dates = await find_dates(pool, user_id)
-    print(dates)
+async def group_dates_and_month(user_id):
+    dates = await find_dates(user_id)
     months_for_user = []
     for date in dates:
         if [date.month, date.year] not in months_for_user:
@@ -80,36 +79,30 @@ async def group_dates_and_month(pool, user_id):
     for ind, [month, year] in enumerate(months_for_user):
         months_for_user[ind] = dict_month_num_to_text[month] + ' ' + str(year)
 
-    today_date = datetime.date.today()
+    # today_date = datetime.date.today()
+    today_date = await get_local_date(user_id)
     today_date = await transform_date_to_ru(today_date)
     today_text = 'Сегодня ' + today_date
     months_for_user.insert(0, today_text)
 
-    yesterday_date = datetime.date.today() - datetime.timedelta(days=1)
+    # yesterday_date = datetime.date.today() - datetime.timedelta(days=1)
+    yesterday_date = await get_local_date(user_id) - datetime.timedelta(days=1)
     yesterday_date = await transform_date_to_ru(yesterday_date)
     yesterday_text = 'Вчера ' + yesterday_date
     months_for_user.insert(1, yesterday_text)
 
-    # for i in months_for_user[2:]:
-    #     print()
-    #     print(i)
-    #     await get_dates_in_month(pool, user_id, i)
     return months_for_user
 
 
-async def get_dates_in_month(pool, user_id, month_year):  #month_year = Апрель 2024
+async def get_dates_in_month(user_id, month_year):  #month_year = Апрель 2024
     month = month_year[:-5]
     month = dict_month_text_to_num[month]
     year = int(month_year[-4:])
 
     date_min = datetime.date(year, month, 1)
     date_max = datetime.date(year, (month+1)%12, 1)
-    print(date_min)
-    print(date_max)
-    # print(month, '     ',year)
-    # print()
-    dates_for_pc = await find_dates_in_month(pool, user_id, date_min, date_max)
-    print(dates_for_pc)
+
+    dates_for_pc = await find_dates_in_month(user_id, date_min, date_max)
     dates_for_user = []
     for date in dates_for_pc:
         date_ru = await transform_date_to_ru(date)
